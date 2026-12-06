@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+:root { font-family: "DM Sans", sans-serif; color: #e5e7eb; background: #080d18; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: #080d18; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+::selection { background: rgba(52, 211, 153, .25); }
+.panel { background: #111827; border: 1px solid #202b3c; border-radius: 18px; }
+.input { width: 100%; border: 1px solid #2b374a; background: #0c1422; color: #e5e7eb; border-radius: 10px; padding: 11px 12px; outline: none; transition: border .2s, box-shadow .2s; }
+.input:focus { border-color: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.10); }
+.input::placeholder { color: #64748b; }
+.label { display: block; color: #aab5c5; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; padding: 10px 15px; background: #10b981; color: #04251b; font-weight: 700; transition: background .2s, transform .2s; }
+.btn-primary:hover { background: #34d399; transform: translateY(-1px); }
+.btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; padding: 10px 14px; background: #1b2637; border: 1px solid #2a384d; color: #dbe4ef; font-weight: 600; }
+.btn-secondary:hover { background: #253247; }
+.btn-danger { color: #fca5a5; border: 1px solid rgba(248,113,113,.2); background: rgba(127,29,29,.13); padding: 8px; border-radius: 9px; }
+.nav-link { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: #8e9bae; font-size: 14px; font-weight: 600; transition: .2s; }
+.nav-link:hover { background: #172234; color: #e5e7eb; }
+.nav-link.active { color: #6ee7b7; background: rgba(16,185,129,.11); }
+.table-row { border-bottom: 1px solid #202b3c; }
+.table-row:last-child { border-bottom: 0; }
+.recharts-cartesian-axis-tick-value { fill: #7f8da2; font-size: 12px; }
+.recharts-tooltip-wrapper { outline: none; }
+
+.icon-button{display:grid;place-items:center;height:38px;width:38px;border:1px solid #293548;border-radius:12px;background:#111827;color:#aab7ca;transition:all .18s ease}.icon-button:hover{border-color:#34d39955;color:#6ee7b7;background:#13251f}
