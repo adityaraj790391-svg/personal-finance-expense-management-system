@@ -6,6 +6,12 @@ const api = axios.create({
   headers: { "Content-Type": "application/json" }
 });
 
+api.interceptors.request.use((config) => {
+  const token = sessionStorage.getItem("spendwise_access_token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
 export function getErrorMessage(error) {
   return error?.response?.data?.message || error?.message || "Something went wrong";
 }

@@ -5,6 +5,7 @@ import ApiError from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { requireText } from "../utils/validators.js";
 import { authCookieOptions, clearAuthCookieOptions } from "../utils/cookies.js";
+import { SUPPORTED_CURRENCIES } from "../constants/currencies.js";
 
 function createToken(userId) {
   if (!process.env.JWT_SECRET) throw new Error("JWT_SECRET is not configured");
@@ -14,7 +15,7 @@ function createToken(userId) {
 function sendAuth(res, user, status = 200) {
   const token = createToken(user._id.toString());
   res.cookie(process.env.COOKIE_NAME || "spendwise_token", token, authCookieOptions());
-  res.status(status).json({ success: true, user: user.toJSON() });
+  res.status(status).json({ success: true, user: user.toJSON(), token });
 }
 
 export const register = asyncHandler(async (req, res) => {
@@ -45,6 +46,16 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const me = asyncHandler(async (req, res) => {
+  res.json({ success: true, user: req.user.toJSON() });
+});
+
+export const updatePreferences = asyncHandler(async (req, res) => {
+  const preferredCurrency = req.body.preferredCurrency;
+  if (!SUPPORTED_CURRENCIES.includes(preferredCurrency)) {
+    throw new ApiError(400, `Currency must be one of: ${SUPPORTED_CURRENCIES.join(", ")}`);
+  }
+  req.user.preferredCurrency = preferredCurrency;
+  await req.user.save();
   res.json({ success: true, user: req.user.toJSON() });
 });
 

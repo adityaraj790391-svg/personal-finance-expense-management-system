@@ -11,7 +11,7 @@ export const listBudgets = asyncHandler(async (req, res) => {
   const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
   const spentRows = await Transaction.aggregate([
     { $match: { userId: req.user._id, type: "expense", date: { $gte: start, $lt: end } } },
-    { $group: { _id: "$category", spent: { $sum: { $ifNull: ["$amountINR", "$amount"] } } } }
+    { $group: { _id: "$category", spent: { $sum: { $ifNull: ["$baseAmount", "$amount"] } } } }
   ]);
   const spentMap = new Map(spentRows.map((row) => [row._id, row.spent]));
   const result = budgets.map((budget) => {

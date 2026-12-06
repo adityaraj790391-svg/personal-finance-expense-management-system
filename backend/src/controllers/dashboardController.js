@@ -14,21 +14,21 @@ export const getDashboardSummary = asyncHandler(async (req, res) => {
   const [lifetime, monthly, recentTransactions, trendRows, categoryRows, budgets, goals] = await Promise.all([
     Transaction.aggregate([
       { $match: { userId: req.user._id } },
-      { $group: { _id: "$type", total: { $sum: { $ifNull: ["$amountINR", "$amount"] } } } }
+      { $group: { _id: "$type", total: { $sum: { $ifNull: ["$baseAmount", "$amount"] } } } }
     ]),
     Transaction.aggregate([
       { $match: { userId: req.user._id, date: { $gte: monthStart, $lt: nextMonth } } },
-      { $group: { _id: "$type", total: { $sum: { $ifNull: ["$amountINR", "$amount"] } } } }
+      { $group: { _id: "$type", total: { $sum: { $ifNull: ["$baseAmount", "$amount"] } } } }
     ]),
     Transaction.find({ userId: req.user._id }).sort({ date: -1, createdAt: -1 }).limit(6),
     Transaction.aggregate([
       { $match: { userId: req.user._id, date: { $gte: sixMonthsAgo, $lt: nextMonth } } },
-      { $group: { _id: { year: { $year: "$date" }, month: { $month: "$date" }, type: "$type" }, total: { $sum: { $ifNull: ["$amountINR", "$amount"] } } } },
+      { $group: { _id: { year: { $year: "$date" }, month: { $month: "$date" }, type: "$type" }, total: { $sum: { $ifNull: ["$baseAmount", "$amount"] } } } },
       { $sort: { "_id.year": 1, "_id.month": 1 } }
     ]),
     Transaction.aggregate([
       { $match: { userId: req.user._id, type: "expense", date: { $gte: monthStart, $lt: nextMonth } } },
-      { $group: { _id: "$category", total: { $sum: { $ifNull: ["$amountINR", "$amount"] } } } },
+      { $group: { _id: "$category", total: { $sum: { $ifNull: ["$baseAmount", "$amount"] } } } },
       { $sort: { total: -1 } }
     ]),
     Budget.find({ userId: req.user._id, month: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}` }),

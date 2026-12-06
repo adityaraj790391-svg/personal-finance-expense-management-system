@@ -23,5 +23,3 @@ button { cursor: pointer; }
 .table-row:last-child { border-bottom: 0; }
 .recharts-cartesian-axis-tick-value { fill: #7f8da2; font-size: 12px; }
 .recharts-tooltip-wrapper { outline: none; }
-
-.icon-button{display:grid;place-items:center;height:38px;width:38px;border:1px solid #293548;border-radius:12px;background:#111827;color:#aab7ca;transition:all .18s ease}.icon-button:hover{border-color:#34d39955;color:#6ee7b7;background:#13251f}

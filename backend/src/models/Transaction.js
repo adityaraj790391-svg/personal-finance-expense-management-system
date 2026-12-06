@@ -1,12 +1,14 @@
 import mongoose from "mongoose";
+import { SUPPORTED_CURRENCIES } from "../constants/currencies.js";
 
 const transactionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
   type: { type: String, enum: ["income", "expense"], required: true },
   amount: { type: Number, required: true, min: 0.01 },
-  currency: { type: String, required: true, uppercase: true, default: "INR", maxlength: 3 },
-  exchangeRateToINR: { type: Number, required: true, min: 0.0000001, default: 1 },
-  amountINR: { type: Number, required: true, min: 0.01 },
+  currency: { type: String, enum: SUPPORTED_CURRENCIES, default: "INR" },
+  baseCurrency: { type: String, default: "INR", enum: ["INR"] },
+  baseAmount: { type: Number, min: 0 },
+  exchangeRateToBase: { type: Number, min: 0, default: 1 },
   category: { type: String, required: true, trim: true, maxlength: 50 },
   description: { type: String, trim: true, maxlength: 180, default: "" },
   date: { type: Date, required: true, default: Date.now },

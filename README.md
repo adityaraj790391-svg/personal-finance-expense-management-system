@@ -1,153 +1,215 @@
-# SpendWise — MERN Personal Finance Manager
+# SpendWise — Personal Finance & Expense Management System
 
-A responsive dark fintech dashboard for tracking income and expenses, managing budgets, recurring entries and savings goals, reviewing reports, planning monthly activity, and recording transactions in multiple currencies.
+SpendWise is a full-stack MERN capstone application for managing personal income, expenses, category budgets, recurring payments, savings goals, analytics, and a financial calendar. It uses INR as its accounting/base currency and supports multi-currency transaction entry and display.
 
-## Features
+## Implemented features
 
-- Signup, login and logout with bcrypt password hashing and JWT authentication in an HTTP-only cookie.
-- Per-account data isolation: each request is scoped to the authenticated user.
-- Transaction CRUD, search, filters, categories, payment methods and dates.
-- Multi-currency transactions (INR, USD, EUR, GBP, AED, CAD, AUD, SGD, JPY, CNY, CHF, NZD, HKD, KRW and ZAR).
-- Exchange-rate lookup through the public Frankfurter reference-rate API; the applied rate and INR equivalent are saved with each transaction so historical reports do not shift when rates change.
-- Budgets are managed in INR and compared with the INR-normalized expense total; 80% and 100% alerts are returned by the API.
-- Recurring income and expense rules (daily, weekly, monthly and yearly) with due items generated on authenticated visits.
-- Savings goals and contributions.
-- Financial calendar showing recorded transactions and projected recurring events.
-- Dashboard, monthly trends, category breakdown, reports and CSV export.
-- Responsive dark premium-fintech UI with mobile navigation.
-- Vercel rewrite configuration and Render deployment manifest.
+- Account registration, login, logout, password hashing, signed JWT authentication (HTTP-only cookie plus a session-scoped Bearer fallback for split-domain hosting), and per-account data isolation.
+- Dashboard with balance, monthly cash flow, category breakdown, recent transactions, and budget alerts.
+- Transaction CRUD, search, filters, dates, payment method, original transaction currency, and saved INR equivalent.
+- Multi-currency support: INR, USD, EUR, GBP, AED, CAD, AUD, SGD, and JPY. Users can select a display currency in the top bar.
+- Exchange rates fetched from `open.er-api.com` and cached in the backend for one hour. Transactions preserve original amount, currency, exchange rate, and INR base amount so old records do not change when rates change. A clearly marked approximate fallback is available when the provider cannot be reached.
+- Monthly budgets with category spending and 80%/100% alerts. Budgets are stored in INR base currency.
+- Recurring transaction rules (daily, weekly, monthly, yearly), due-item generation, and upcoming projected items on the calendar.
+- Financial calendar showing recorded transactions and upcoming recurring items.
+- Savings goals with contributions and progress tracking. Goal amounts are stored in INR base currency.
+- Reports with monthly trend and category breakdown; CSV export from the Reports page.
+- Responsive dark fintech interface.
 
 ## Technology
 
-- Frontend: React 19, Vite 7, Tailwind CSS v4, React Router, Axios, Recharts, Lucide React.
-- Backend: Node.js, Express 5, Mongoose, MongoDB.
-- Security: bcryptjs, JSON Web Tokens, HTTP-only cookies, Helmet, CORS.
-- Reference FX rates: [Frankfurter API](https://frankfurter.dev/), no API key required.
+- Frontend: React, Vite, Tailwind CSS v4, React Router, Axios, Recharts, Lucide React.
+- Backend: Node.js, Express 5, Mongoose, MongoDB Atlas.
+- Security: bcryptjs, JSON Web Tokens, HTTP-only auth cookie, Helmet, CORS.
+- Deployment: Vercel (frontend) and Render (backend).
 
-## Requirements
+## Prerequisites
 
-- Node.js 20.19+ or 22.12+ (Vite 7 compatibility requirement).
-- npm 10+ recommended.
-- MongoDB Community Server running locally for development.
+- Node.js 20.19+ or 22.12+ (current Vite requirements; use a current LTS release).
+- npm.
+- A MongoDB Atlas database (or local MongoDB for development).
 
-## 1. Configure the backend
+## 1. MongoDB Atlas setup
+
+1. Create a free MongoDB Atlas project and cluster.
+2. In **Database Access**, create a database user and password.
+3. In **Network Access**, add your current IP for local development. For a hosted Render service, configure Atlas network access according to your security requirements. Do not leave unrestricted network access enabled permanently unless you understand the risk.
+4. Open **Connect → Drivers**, choose Node.js, and copy the connection string.
+5. Replace the username, password, and cluster URL. Use `spendwise` as the database name.
+
+Example (use your own Atlas host and credentials):
+
+```text
+mongodb+srv://USERNAME:PASSWORD@CLUSTER/spendwise?retryWrites=true&w=majority
+```
+
+URL-encode special characters in the database password.
+
+## 2. Environment variables
+
+Create the backend environment file:
 
 ```bash
 cd backend
 cp .env.example .env
 ```
 
-Edit `backend/.env`:
+Set these values in `backend/.env`:
 
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/spendwise
-JWT_SECRET=replace_with_a_long_random_secret
+MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@CLUSTER/spendwise?retryWrites=true&w=majority
+JWT_SECRET=your_long_random_secret
 CLIENT_URL=http://localhost:5173
 COOKIE_NAME=spendwise_token
 ```
 
-Generate a strong secret on macOS/Linux:
+Generate a secret on macOS/Linux:
 
 ```bash
 openssl rand -hex 32
 ```
 
-Ensure the local MongoDB service is running before starting the API.
-
-## 2. Configure the frontend
+Create frontend environment file:
 
 ```bash
 cd ../frontend
 cp .env.example .env
 ```
 
-The default value is:
+Local frontend setting:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-## 3. Install packages
+Never commit `.env` files or share real database credentials/JWT secrets.
 
-Run from the project root in separate terminal commands:
+## 3. Install dependencies
+
+Open a terminal at the project root and run:
 
 ```bash
-cd backend && npm install
-cd ../frontend && npm install
+cd backend
+npm install
+cd ../frontend
+npm install
 ```
 
-## 4. Start the app
+## 4. Run locally
 
-Terminal 1:
+Run the backend in terminal 1:
 
 ```bash
 cd backend
 npm run dev
 ```
 
-Terminal 2:
+Run the frontend in terminal 2:
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open http://localhost:5173. The health endpoint is http://localhost:5000/api/health.
+Open `http://localhost:5173`. The backend health endpoint is `http://localhost:5000/api/health`.
 
-## Main API routes
+Register a new user from the app. Each account sees only its own records.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | API status |
-| POST | `/api/auth/register` | Create account |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/auth/me` | Current user |
-| POST | `/api/auth/logout` | Logout |
-| GET, POST | `/api/transactions` | List / create transactions |
-| PUT, DELETE | `/api/transactions/:id` | Update / delete transaction |
-| GET, POST | `/api/budgets` | List / create monthly budgets |
-| PUT, DELETE | `/api/budgets/:id` | Update / delete budget |
-| GET, POST | `/api/recurring` | List / create recurring rules |
-| PUT, DELETE | `/api/recurring/:id` | Update / delete recurring rule |
-| GET, POST | `/api/savings-goals` | List / create goals |
-| POST | `/api/savings-goals/:id/contribute` | Add goal contribution |
-| PUT, DELETE | `/api/savings-goals/:id` | Update / archive goal |
-| GET | `/api/dashboard/summary` | Dashboard metrics |
-| GET | `/api/reports/overview` | Report data |
-| GET | `/api/calendar?month=YYYY-MM` | Monthly calendar events |
-| GET | `/api/currency` | Supported currencies |
-| GET | `/api/currency/rate?base=USD` | Latest reference rate to INR |
+Optional: create a presentation demo account and starter records by running `cd backend && npm run seed`. Default demo credentials are `demo@spendwise.local` / `SpendWiseDemo123!`; change `DEMO_EMAIL` and `DEMO_PASSWORD` in the environment before running this on any shared or deployed database. Do not use the demo password for a public deployment.
 
-## Multi-currency behavior
+## 5. Multi-currency behavior
 
-Transactions are stored with their entered amount and currency, the `exchangeRateToINR` snapshot, and an `amountINR` normalized value. The dashboard, budgets, analytics and reports use the normalized INR value. The transaction list and calendar show the original currency and, where relevant, its INR equivalent. A reference rate is retrieved when a currency is selected; the rate date is shown in the transaction form. Reference rates are not bank/card settlement rates and may differ from a rate applied by a payment provider.
+INR is the accounting/base currency. For a transaction entered as a foreign currency, the backend retrieves the current exchange rate and saves:
 
-Budgets and savings goals are denominated in INR. This keeps reporting consistent while transactions can be recorded in several currencies.
+- `amount`: original value entered by the user.
+- `currency`: original currency code.
+- `exchangeRateToBase`: INR value for one unit of the original currency at entry time.
+- `baseAmount`: the converted INR amount used for cross-currency totals and budgets.
 
-## Recurring transactions
+Changing the display currency only changes the presentation. It does not rewrite stored historical transactions. The live currency provider is an external service; fallback estimates are used only when it is unavailable and are marked in the API response. This is a student project, not a payment or accounting settlement system.
 
-Due recurring transactions are generated when the owner opens the dashboard or recurring page; there is no background worker in this starter. For a production application, configure a scheduled worker/cron job and make the occurrence-generation process idempotent.
+Budgets and savings goals are stored in INR base currency. For budget setup, enter the budget limit in INR. Transaction records can be entered in any supported currency.
 
-## Deploying to Vercel + Render
+## 6. Deployment
 
-1. Push the repository to GitHub.
-2. Create a Render Web Service from the repository root using the included `render.yaml` blueprint (it sets `rootDir: backend`). Set `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` and `NODE_ENV=production`.
-3. Deploy `frontend` to Vercel. Set `VITE_API_URL` to `https://YOUR-RENDER-SERVICE.onrender.com/api`.
-4. Set Render `CLIENT_URL` to the exact Vercel origin, e.g. `https://your-spendwise.vercel.app` (no trailing slash).
-5. Both services must use HTTPS in production for secure cross-site cookies.
+### Backend — Render
 
-**Important database deployment note:** Local MongoDB is appropriate for development on your Mac. A Render-hosted backend cannot connect to `mongodb://127.0.0.1:27017` on your laptop. For a live deployment, set Render's `MONGODB_URI` to a reachable hosted MongoDB instance (for example MongoDB Atlas), or another securely network-accessible MongoDB deployment. Keep the local URI in your local `.env` and do not expose database credentials.
+1. Push this project to a GitHub repository.
+2. In Render, create a **New Web Service** and connect the repository.
+3. Set **Root Directory** to `backend`.
+4. Build command: `npm install`.
+5. Start command: `npm start`.
+6. Add environment variables:
+   - `NODE_ENV=production`
+   - `MONGODB_URI=<your Atlas connection string>`
+   - `JWT_SECRET=<strong unique secret>`
+   - `CLIENT_URL=https://<your-vercel-project>.vercel.app`
+   - `COOKIE_NAME=spendwise_token`
+   - `PORT=10000` (Render also injects `PORT`; the application reads it.)
+7. Deploy and test `https://<your-render-service>.onrender.com/api/health`.
 
-## Validation and limitations
+An example Render Blueprint file is included at `backend/render.yaml`. You can use it as a starting point; set secrets and the exact frontend URL in the Render dashboard.
 
-- Backend validates key fields and scopes database reads/writes by the signed-in user.
-- Authentication uses an HTTP-only JWT cookie. Use HTTPS in production and keep the CORS origin exact.
-- Recurring entries are visit-triggered, not continuously scheduled.
-- The project does not connect to banks, initiate payments, or provide regulated financial advice.
-- Keep your `.env` files private; `.gitignore` excludes them.
+### Frontend — Vercel
 
-## GitHub
+1. Import the same GitHub repository into Vercel.
+2. Set **Root Directory** to `frontend`.
+3. Framework preset: Vite.
+4. Build command: `npm run build`.
+5. Output directory: `dist`.
+6. Add `VITE_API_URL=https://<your-render-service>.onrender.com/api`.
+7. Deploy. The included `frontend/vercel.json` supports client-side route refreshes.
+8. Update Render's `CLIENT_URL` to the exact Vercel production URL and redeploy/restart the backend.
 
-The `.gitignore` excludes `node_modules`, build output and `.env` files. Commit the source, `README.md`, manifests and `.env.example` files only.
+The backend uses credentialed CORS and secure cookies in production. The frontend also keeps the returned access token in `sessionStorage` and sends it as a Bearer token; this is a session-scoped fallback for browsers that restrict third-party cookies across the Vercel and Render domains. For a production-grade public app, use custom domains under the same registrable domain and review the session/token strategy with a security specialist.
+
+## API overview
+
+| Method | Endpoint | Description | Auth |
+|---|---|---|---|
+| GET | `/api/health` | API health | No |
+| GET | `/api/currencies/rates` | Supported currencies and rates | No |
+| POST | `/api/auth/register` | Register | No |
+| POST | `/api/auth/login` | Login | No |
+| GET | `/api/auth/me` | Current user | Yes |
+| PATCH | `/api/auth/preferences` | Change display currency | Yes |
+| POST | `/api/auth/logout` | Logout | Yes |
+| GET, POST | `/api/transactions` | List/create transactions | Yes |
+| PUT, DELETE | `/api/transactions/:id` | Update/delete transaction | Yes |
+| GET, POST | `/api/budgets` | List/create monthly budgets | Yes |
+| PUT, DELETE | `/api/budgets/:id` | Update/delete budget | Yes |
+| GET, POST | `/api/recurring` | List/create recurring rules | Yes |
+| PUT, DELETE | `/api/recurring/:id` | Update/delete recurring rule | Yes |
+| GET, POST | `/api/savings-goals` | List/create savings goals | Yes |
+| POST | `/api/savings-goals/:id/contribute` | Add a contribution | Yes |
+| PUT, DELETE | `/api/savings-goals/:id` | Update/delete savings goal | Yes |
+| GET | `/api/dashboard/summary` | Dashboard metrics | Yes |
+| GET | `/api/reports/overview` | Report data | Yes |
+| GET | `/api/calendar?month=YYYY-MM` | Calendar events | Yes |
+
+## Data model summary
+
+- `User`: name, email, password hash, preferred display currency.
+- `Transaction`: user, type, original amount/currency, saved INR amount and exchange rate, category, date, payment method.
+- `Budget`: user, category, monthly limit (INR), month.
+- `RecurringTransaction`: user, amount/currency, saved INR equivalent, frequency, next run date, active state.
+- `SavingsGoal`: user, name, target/current amounts (INR), deadline, archive state.
+
+## Important project notes
+
+- Recurring entries are generated when an authenticated user visits the dashboard or recurring page; there is no always-on worker. For production, move recurrence processing into a scheduled background job.
+- Financial calendar entries for future dates are projections from active recurring rules. They are not posted transactions until processed.
+- The project does not connect to bank accounts, initiate payments, or provide investment/tax advice.
+- The app is an educational capstone and should not be used as a regulated accounting ledger without further controls, audit trails, monitoring, and security review.
+
+## Viva topics to understand
+
+1. MERN architecture and React-to-Express REST communication.
+2. JWT authentication, bcrypt password hashing, HTTP-only cookies, and protected routes.
+3. MongoDB schemas, indexes, CRUD operations, and user-level data isolation.
+4. Why original amount/currency and converted INR base amount are stored separately.
+5. How calendar projections are generated from recurring rules.
+6. How budget aggregation and dashboard charts use normalized INR values.
+7. Environment variables, CORS, Vercel/Render deployment, and MongoDB Atlas connectivity.

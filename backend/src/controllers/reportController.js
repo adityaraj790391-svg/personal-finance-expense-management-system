@@ -11,12 +11,12 @@ export const getReportOverview = asyncHandler(async (req, res) => {
   const [monthlyRows, categoryRows] = await Promise.all([
     Transaction.aggregate([
       { $match: { userId: req.user._id, date: { $gte: start, $lt: end } } },
-      { $group: { _id: { year: { $year: "$date" }, month: { $month: "$date" }, type: "$type" }, total: { $sum: { $ifNull: ["$amountINR", "$amount"] } } } },
+      { $group: { _id: { year: { $year: "$date" }, month: { $month: "$date" }, type: "$type" }, total: { $sum: { $ifNull: ["$baseAmount", "$amount"] } } } },
       { $sort: { "_id.year": 1, "_id.month": 1 } }
     ]),
     Transaction.aggregate([
       { $match: { userId: req.user._id, type: "expense", date: { $gte: start, $lt: end } } },
-      { $group: { _id: "$category", total: { $sum: { $ifNull: ["$amountINR", "$amount"] } } } },
+      { $group: { _id: "$category", total: { $sum: { $ifNull: ["$baseAmount", "$amount"] } } } },
       { $sort: { total: -1 } }
     ])
   ]);
